@@ -94,7 +94,7 @@ export default function AppLayout() {
   const initials     = (user?.userName || "U").slice(0, 2).toUpperCase();
   const companyName  = user?.isDemo
     ? "Demo Mode"
-    : (user?.companyName || "OM Textiles");
+    : (user?.companyName || "");
 
   return (
     <div className="app-layout">
