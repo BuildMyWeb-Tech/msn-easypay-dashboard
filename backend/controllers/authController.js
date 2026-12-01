@@ -24,8 +24,15 @@ exports.login = async (req, res, next) => {
       dbName = match?.DbName || null;
     }
 
+    // Get company name from tenant config (already resolved above)
+    let companyName = "";
+    if (slug) {
+      const tenant = await tenantService.getBySlug(slug);
+      companyName = tenant?.CompanyName || "";
+    }
+
     const user = await authService.login(userName, password, companyCode, companyId, dbName);
-    res.json({ success: true, data: user });
+    res.json({ success: true, data: { ...user, CompanyName: companyName } });
   } catch (err) {
     next(err);
   }
