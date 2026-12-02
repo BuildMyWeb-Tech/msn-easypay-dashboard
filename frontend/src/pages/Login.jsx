@@ -2,7 +2,7 @@ import React, { useState, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useTenant } from "../hooks/useTenant";
-import { Eye, EyeOff, LogIn, Users, ClipboardList, CreditCard, BarChart2, ArrowLeft } from "lucide-react";
+import { Eye, EyeOff, LogIn, Users, ClipboardList, CreditCard, BarChart2 } from "lucide-react";
 import InstallButton from "../components/InstallButton";
 
 const FEATURES = [
@@ -132,30 +132,6 @@ export default function Login() {
           font-size: 12px;
           color: rgba(255,255,255,0.65);
           margin-top: 2px;
-        }
-        /* Back button */
-        .login-back-btn {
-          position: fixed;
-          top: 16px;
-          left: 16px;
-          display: flex;
-          align-items: center;
-          gap: 6px;
-          background: rgba(255,255,255,0.15);
-          border: 1px solid rgba(255,255,255,0.3);
-          color: #fff;
-          border-radius: 8px;
-          padding: 7px 14px;
-          font-size: 13px;
-          font-weight: 600;
-          cursor: pointer;
-          text-decoration: none;
-          z-index: 10;
-          transition: background 0.15s;
-        }
-        .login-back-btn:hover { background: rgba(255,255,255,0.25); }
-        @media (max-width: 480px) {
-          .login-back-btn { background: rgba(0,0,0,0.12); border-color: var(--border); color: var(--text2); }
         }
         /* Right form panel */
         .login-right {
@@ -288,10 +264,6 @@ export default function Login() {
 
       <InstallButton />
 
-      <a href="https://payroll.msninfotec.com/" className="login-back-btn">
-        <ArrowLeft size={14} /> Back
-      </a>
-
       <div className="login-wrap">
         {/* ── Left branding panel ── */}
         <div className="login-left">
@@ -328,22 +300,8 @@ export default function Login() {
             <div className="login-welcome-sub">Sign in to your account to continue</div>
 
             {config && (
-              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 24 }}>
-                <div className="login-company-badge" style={{ marginBottom: 0 }}>
-                  {companyName}
-                </div>
-                <a href="https://payroll.msninfotec.com/" style={{
-                  fontSize: 12, fontWeight: 600, color: "var(--text3)",
-                  border: "1px solid var(--border)", borderRadius: 20,
-                  padding: "4px 12px", textDecoration: "none",
-                  background: "var(--surface2)", whiteSpace: "nowrap",
-                  transition: "color 0.15s, border-color 0.15s",
-                }}
-                  onMouseEnter={e => { e.target.style.color = "var(--primary)"; e.target.style.borderColor = "var(--primary)"; }}
-                  onMouseLeave={e => { e.target.style.color = "var(--text3)"; e.target.style.borderColor = "var(--border)"; }}
-                >
-                  Change
-                </a>
+              <div className="login-company-badge">
+                {companyName}
               </div>
             )}
 

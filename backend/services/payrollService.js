@@ -24,7 +24,11 @@ async function getPayrollDashboard(companyId, month, year, dbName) {
     .execute("PRW_GetPayrollDashboard");
 
   const rs = res.recordsets;
-  if (rs[0]?.length > 0) console.log("[PayrollDashboard] rs[0] columns:", Object.keys(rs[0][0]));
+  console.log("[PayrollDashboard] total recordsets:", rs.length);
+  rs.forEach((r, i) => {
+    if (r?.length > 0) console.log(`[PayrollDashboard] rs[${i}] columns:`, Object.keys(r[0]), "| row[0]:", JSON.stringify(r[0]));
+    else console.log(`[PayrollDashboard] rs[${i}] is EMPTY`);
+  });
   return {
     summary:    rs[0]?.[0] || {},
     salaries:   rs[1]?.[0] || {},
