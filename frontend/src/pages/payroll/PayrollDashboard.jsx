@@ -1,7 +1,12 @@
 import React, { useState, useCallback, useEffect } from "react";
-import { RefreshCw, Users, IndianRupee, Clock, Minus, CreditCard, Building2, AlertCircle } from "lucide-react";
+import {
+  RefreshCw, Users, IndianRupee, Clock, TrendingDown, CreditCard,
+  Building2, AlertCircle, Briefcase, HardHat, Shield, Award,
+  Banknote, Landmark, BadgePercent, CircleDollarSign, Timer,
+} from "lucide-react";
 import {
   PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer,
+  BarChart, Bar, XAxis, YAxis, CartesianGrid,
 } from "recharts";
 import api from "../../services/api";
 
@@ -28,75 +33,124 @@ const MONTHS = [
   "July","August","September","October","November","December",
 ];
 
-const PIE_COLORS   = ["#e53935","#1565c0","#2e7d32","#f57f17","#6a1b9a","#00838f","#4e342e","#37474f"];
-const DONUT_COLORS = ["#e53935","#fb8c00","#43a047","#1e88e5","#8e24aa","#00acc1","#f06292","#aed581"];
+const PIE_COLORS   = ["#e53935","#1565c0","#2e7d32","#f57f17","#6a1b9a","#00838f","#4e342e","#37474f","#c62828","#0288d1","#558b2f","#ff8f00"];
+const DONUT_COLORS = ["#e53935","#fb8c00","#43a047","#1e88e5","#8e24aa","#00acc1","#f06292","#aed581","#ff7043","#26c6da","#9ccc65","#ffa726"];
 
-// ── KPI tile with colored accent bar ──────────────────────────────────────────
-function KpiTile({ label, value, color = "#e53935", big = false }) {
+// ── Hero metric card ──────────────────────────────────────────────────────────
+function HeroCard({ icon: Icon, label, value, sub, color, gradient }) {
   return (
     <div style={{
-      background: "var(--surface)", borderRadius: 10,
-      overflow: "hidden", flex: 1, minWidth: 0,
-      boxShadow: "0 1px 6px rgba(0,0,0,0.07)",
-      border: "1px solid var(--border)",
+      borderRadius: 14, padding: "18px 20px",
+      background: gradient || color,
+      boxShadow: `0 4px 20px ${color}40`,
+      display: "flex", flexDirection: "column", gap: 8, flex: 1, minWidth: 0,
+      position: "relative", overflow: "hidden",
     }}>
-      <div style={{ height: 4, background: color }} />
-      <div style={{ padding: "12px 14px" }}>
-        <div style={{
-          fontSize: 10, color: "var(--text3)", fontWeight: 700,
-          textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 6,
-        }}>{label}</div>
-        <div style={{
-          fontSize: big ? 24 : 20, fontWeight: 800,
-          color: color, lineHeight: 1.1,
-        }}>{value}</div>
+      <div style={{
+        position: "absolute", right: -10, top: -10,
+        width: 70, height: 70, borderRadius: "50%",
+        background: "rgba(255,255,255,0.12)",
+      }} />
+      <div style={{
+        width: 36, height: 36, borderRadius: 10,
+        background: "rgba(255,255,255,0.2)",
+        display: "flex", alignItems: "center", justifyContent: "center",
+      }}>
+        <Icon size={18} color="#fff" />
+      </div>
+      <div>
+        <div style={{ fontSize: 11, color: "rgba(255,255,255,0.8)", fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase" }}>{label}</div>
+        <div style={{ fontSize: 26, fontWeight: 900, color: "#fff", lineHeight: 1.1, marginTop: 2 }}>{value}</div>
+        {sub && <div style={{ fontSize: 11, color: "rgba(255,255,255,0.7)", marginTop: 3 }}>{sub}</div>}
       </div>
     </div>
   );
 }
 
-// ── Section with colored header band ─────────────────────────────────────────
-function Section({ icon: Icon, title, color = "#e53935", children, style }) {
+// ── Section card with colored header ─────────────────────────────────────────
+function Section({ icon: Icon, title, color = "#e53935", badge, children, style }) {
   return (
     <div style={{
-      borderRadius: 12, overflow: "hidden",
-      boxShadow: "0 2px 12px rgba(0,0,0,0.08)",
+      borderRadius: 14, overflow: "hidden",
+      boxShadow: "0 2px 16px rgba(0,0,0,0.08)",
       border: "1px solid var(--border)",
       ...style,
     }}>
       <div style={{
-        background: color, padding: "11px 16px",
-        display: "flex", alignItems: "center", gap: 9,
+        background: color, padding: "12px 18px",
+        display: "flex", alignItems: "center", justifyContent: "space-between",
       }}>
-        <Icon size={15} style={{ color: "#fff", flexShrink: 0 }} />
-        <span style={{ fontWeight: 700, fontSize: 13, color: "#fff", letterSpacing: "0.01em" }}>
-          {title}
-        </span>
+        <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+          <div style={{ width: 28, height: 28, borderRadius: 8, background: "rgba(255,255,255,0.2)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <Icon size={14} color="#fff" />
+          </div>
+          <span style={{ fontWeight: 700, fontSize: 13, color: "#fff", letterSpacing: "0.01em" }}>{title}</span>
+        </div>
+        {badge && <span style={{ fontSize: 11, background: "rgba(255,255,255,0.2)", color: "#fff", padding: "2px 10px", borderRadius: 20, fontWeight: 600 }}>{badge}</span>}
       </div>
       {children}
     </div>
   );
 }
 
-function KpiRow({ items, colors }) {
+// ── Stat tile with icon ───────────────────────────────────────────────────────
+function StatTile({ icon: Icon, label, value, color = "#e53935", big = false, sub }) {
   return (
-    <div style={{ display: "flex", gap: 10, padding: 12, flexWrap: "wrap", background: "var(--bg)" }}>
-      {items.map(({ label, value }, i) => (
-        <KpiTile key={label} label={label} value={value}
-          color={colors ? colors[i % colors.length] : "#e53935"} />
-      ))}
+    <div style={{
+      background: "var(--surface)", borderRadius: 12,
+      overflow: "hidden", flex: 1, minWidth: big ? 160 : 120,
+      boxShadow: "0 1px 8px rgba(0,0,0,0.06)",
+      border: "1px solid var(--border)",
+    }}>
+      <div style={{ height: 3, background: color }} />
+      <div style={{ padding: "12px 14px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 8 }}>
+          <div style={{ width: 26, height: 26, borderRadius: 7, background: color + "20", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <Icon size={13} color={color} />
+          </div>
+          <div style={{ fontSize: 10, color: "var(--text3)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em" }}>{label}</div>
+        </div>
+        <div style={{ fontSize: big ? 22 : 18, fontWeight: 800, color, lineHeight: 1.1 }}>{value}</div>
+        {sub && <div style={{ fontSize: 10, color: "var(--text3)", marginTop: 3 }}>{sub}</div>}
+      </div>
     </div>
   );
 }
 
-const renderPieLabel = ({ name, percent }) => percent > 0.05 ? `${(percent * 100).toFixed(0)}%` : "";
+// ── Deduction progress bar row ────────────────────────────────────────────────
+function DeductBar({ label, value, total, color }) {
+  const pct = total > 0 ? Math.min((value / total) * 100, 100) : 0;
+  return (
+    <div style={{ padding: "10px 16px", borderBottom: "1px solid var(--border)" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+        <span style={{ fontSize: 12, fontWeight: 600, color: "var(--text2)" }}>{label}</span>
+        <span style={{ fontSize: 13, fontWeight: 800, color }}>{fmt(value)}</span>
+      </div>
+      <div style={{ height: 6, borderRadius: 99, background: "var(--border)", overflow: "hidden" }}>
+        <div style={{ height: "100%", width: `${pct}%`, background: color, borderRadius: 99, transition: "width 0.6s ease" }} />
+      </div>
+    </div>
+  );
+}
+
+// ── Custom chart tooltip ──────────────────────────────────────────────────────
+const ChartTooltip = ({ active, payload, label, money }) => {
+  if (!active || !payload?.length) return null;
+  return (
+    <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 8, padding: "8px 12px", fontSize: 12, boxShadow: "0 4px 12px rgba(0,0,0,0.12)" }}>
+      {label && <div style={{ fontWeight: 700, color: "var(--text)", marginBottom: 4 }}>{label}</div>}
+      {payload.map((p, i) => (
+        <div key={i} style={{ color: p.color || p.fill, fontWeight: 600 }}>
+          {p.name}: {money ? fmt(p.value) : fmtN(p.value)}
+        </div>
+      ))}
+    </div>
+  );
+};
 
 function NoData() {
   return (
-    <div style={{
-      height: "100%", display: "flex", alignItems: "center", justifyContent: "center",
-      color: "var(--text3)", fontSize: 13, padding: 20,
-    }}>
+    <div style={{ height: "100%", minHeight: 160, display: "flex", alignItems: "center", justifyContent: "center", color: "var(--text3)", fontSize: 13 }}>
       No data for selected period
     </div>
   );
@@ -130,9 +184,34 @@ export default function PayrollDashboard() {
   const S = data?.summary    || {};
   const A = data?.salaries   || {};
   const E = data?.earned     || {};
-  const O = data?.ot         || {};
   const D = data?.deductions || {};
   const P = data?.payments   || {};
+
+  const totalEmp    = Number(ci(S, ["TotalEmp","TotalEmployees","totalemployees","total"])) || 0;
+  const staffCount  = Number(ci(S, ["staffcount","Staff","StaffCount","staff"])) || 0;
+  const workerCount = Number(ci(S, ["workercount","Worker","WorkerCount","worker"])) || 0;
+  const pfEmp       = Number(ci(S, ["PFEmployees","PFEmp","pfemployees"])) || 0;
+  const esiEmp      = Number(ci(S, ["ESIEmployees","ESIEmp","esiemployees"])) || 0;
+  const exempted    = Number(ci(S, ["Exempted","ExemptedEmp","exempted"])) || 0;
+
+  const totalSalary  = Number(ci(A, ["TotalSalary","totalsalary","total"])) || 0;
+  const staffSalary  = Number(ci(A, ["StaffSalary","staffsalary","staff"])) || 0;
+  const workerSalary = Number(ci(A, ["WorkerSalary","workersalary","worker"])) || 0;
+  const pfDeducted   = Number(ci(A, ["PFDeducted","pfdeducted","pf"])) || 0;
+  const esiDeducted  = Number(ci(A, ["ESIDeducted","esideducted","esi"])) || 0;
+
+  const totalEarned  = Number(ci(E, ["TotalEarned","totalearned","total"])) || 0;
+  const staffEarned  = Number(ci(E, ["StaffEarned","staffearned","staff"])) || 0;
+  const workerEarned = Number(ci(E, ["WorkerEarned","workerearned","worker"])) || 0;
+  const otWages      = Number(ci(E, ["OTWages","otwages","wages"])) || 0;
+  const otHours      = Number(ci(E, ["OTHours","othours","hours"])) || 0;
+
+  const bank         = Number(ci(P, ["Bank","bank"])) || 0;
+  const cash         = Number(ci(P, ["Cash","cash"])) || 0;
+  const netPaid      = Number(ci(P, ["NetSalaryPaid","netsalarypaid","NetPaid"])) || 0;
+  const pfPaid       = Number(ci(P, ["PFPaid","pfpaid"])) || 0;
+  const esiPaid      = Number(ci(P, ["ESIPaid","esipaid"])) || 0;
+  const totalCTC     = Number(ci(P, ["TotalCTC","totalctc","CTC","ctc"])) || 0;
 
   // SP rs[3]: Department, HeadCount, ManDays, Salary
   const deptPie = (data?.deptWise || []).map((r) => ({
@@ -146,6 +225,16 @@ export default function PayrollDashboard() {
     value: Number(ci(r, ["HeadCount","headcount","count","empcount","TotalEmp"])) || 0,
   })).filter(r => r.value > 0);
 
+  // Salary breakdown bar chart data
+  const salaryBar = [
+    { name: "Gross", value: totalSalary },
+    { name: "Earned", value: totalEarned },
+    { name: "OT", value: otWages },
+    { name: "PF", value: pfDeducted },
+    { name: "ESI", value: esiDeducted },
+    { name: "Net Paid", value: netPaid },
+  ].filter(d => d.value > 0);
+
   const years = Array.from({ length: 5 }, (_, i) => now.getFullYear() - 2 + i);
 
   const selectStyle = {
@@ -154,145 +243,215 @@ export default function PayrollDashboard() {
     color: "var(--text)", fontSize: 13, minHeight: 36,
   };
 
+  const totalDeductions = pfDeducted + esiDeducted;
+
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
 
-      {/* ── header bar ── */}
+      {/* ── Header bar ── */}
       <div style={{
-        background: "var(--surface)", borderRadius: 12, padding: "14px 16px",
-        boxShadow: "0 2px 8px rgba(0,0,0,0.07)", border: "1px solid var(--border)",
+        background: "var(--surface)", borderRadius: 14, padding: "14px 18px",
+        boxShadow: "0 2px 12px rgba(0,0,0,0.07)", border: "1px solid var(--border)",
+        display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap",
       }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-          <div style={{
-            background: "var(--primary)", color: "#fff",
-            fontWeight: 800, fontSize: 14, padding: "8px 18px",
-            borderRadius: 8, letterSpacing: "0.01em", whiteSpace: "nowrap",
-          }}>
-            Payroll Dashboard — {monthLabel}
-          </div>
-          <select value={month} onChange={e => setMonth(Number(e.target.value))} style={selectStyle}>
-            {MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
-          </select>
-          <select value={year} onChange={e => setYear(Number(e.target.value))} style={selectStyle}>
-            {years.map(y => <option key={y} value={y}>{y}</option>)}
-          </select>
-          <button onClick={load} style={{
-            display: "flex", alignItems: "center", gap: 6,
-            background: "var(--primary)", color: "#fff", border: "none",
-            borderRadius: 8, padding: "8px 16px", fontWeight: 700, fontSize: 13,
-            cursor: "pointer", minHeight: 36,
-          }}>
-            <RefreshCw size={13} /> Load
-          </button>
-          {loading && <span className="spinner" />}
-          {error && (
-            <span style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 12, color: "var(--red)" }}>
-              <AlertCircle size={13} /> {error}
-            </span>
-          )}
+        <div style={{
+          background: "linear-gradient(135deg,#e53935,#c62828)", color: "#fff",
+          fontWeight: 800, fontSize: 14, padding: "9px 20px",
+          borderRadius: 10, letterSpacing: "0.01em", whiteSpace: "nowrap",
+          boxShadow: "0 2px 8px rgba(229,57,53,0.4)",
+        }}>
+          Payroll Dashboard — {monthLabel}
         </div>
+        <select value={month} onChange={e => setMonth(Number(e.target.value))} style={selectStyle}>
+          {MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+        </select>
+        <select value={year} onChange={e => setYear(Number(e.target.value))} style={selectStyle}>
+          {years.map(y => <option key={y} value={y}>{y}</option>)}
+        </select>
+        <button onClick={load} style={{
+          display: "flex", alignItems: "center", gap: 6,
+          background: "var(--primary)", color: "#fff", border: "none",
+          borderRadius: 8, padding: "9px 18px", fontWeight: 700, fontSize: 13,
+          cursor: "pointer", minHeight: 36,
+        }}>
+          <RefreshCw size={13} style={{ animation: loading ? "spin 1s linear infinite" : "none" }} /> Load
+        </button>
+        {loading && <span className="spinner" />}
+        {error && (
+          <span style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 12, color: "var(--red)" }}>
+            <AlertCircle size={13} /> {error}
+          </span>
+        )}
       </div>
 
-      {/* ── 1. Employees ── */}
-      <Section icon={Users} title="Employees" color="#1565c0">
-        <div style={{ display: "flex", gap: 10, padding: 12, background: "var(--bg)", flexWrap: "wrap" }}>
-          <KpiTile label="Total" value={fmtN(ci(S, ["TotalEmp","TotalEmployees","totalemployees","total"]))}
-            color="#e53935" big />
-          <KpiTile label="Staff"        value={fmtN(ci(S, ["staffcount","Staff","StaffCount","staff"]))}         color="#1565c0" />
-          <KpiTile label="Worker"       value={fmtN(ci(S, ["workercount","Worker","WorkerCount","worker"]))}       color="#2e7d32" />
-          <KpiTile label="PF Employees" value={fmtN(ci(S, ["PFEmployees","PFEmp","pfemployees","pfemp"]))} color="#f57f17" />
-          <KpiTile label="ESI Employees" value={fmtN(ci(S, ["ESIEmployees","ESIEmp","esiemployees","esiemp"]))} color="#6a1b9a" />
-          <KpiTile label="Exempted"     value={fmtN(ci(S, ["Exempted","ExemptedEmp","exempted"]))}  color="#00838f" />
-        </div>
-      </Section>
-
-      {/* ── 2. Actual Salaries (3 KPIs only — PF/ESI/Exempted removed) ── */}
-      <Section icon={IndianRupee} title="Actual Salaries" color="#2e7d32">
-        <div style={{ display: "flex", gap: 10, padding: 12, background: "var(--bg)", flexWrap: "wrap" }}>
-          <KpiTile label="Total Salary"  value={fmt(ci(A, ["TotalSalary","totalsalary","total"]))}         color="#2e7d32" big />
-          <KpiTile label="Staff Salary"  value={fmt(ci(A, ["StaffSalary","staffsalary","staff"]))}         color="#1565c0" />
-          <KpiTile label="Worker Salary" value={fmt(ci(A, ["WorkerSalary","workersalary","worker"]))}      color="#f57f17" />
-        </div>
-      </Section>
-
-      {/* ── 3. Charts — Dept Pie + Designation Donut (moved up) ── */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
-        <Section icon={Building2} title="Salary — Department Wise" color="#6a1b9a">
-          <div style={{ background: "var(--bg)", padding: "8px 0", height: 220 }}>
-            {deptPie.length > 0 ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie data={deptPie} dataKey="value" nameKey="name"
-                    cx="42%" cy="50%" outerRadius={78}
-                    label={renderPieLabel} labelLine={false}>
-                    {deptPie.map((_, i) => <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />)}
-                  </Pie>
-                  <Tooltip formatter={(v) => fmt(v)} />
-                  <Legend iconSize={9} wrapperStyle={{ fontSize: 10 }} />
-                </PieChart>
-              </ResponsiveContainer>
-            ) : <NoData />}
-          </div>
-        </Section>
-
-        <Section icon={Users} title="Employees — Designation Wise" color="#00838f">
-          <div style={{ background: "var(--bg)", padding: "8px 0", height: 220 }}>
-            {desigDonut.length > 0 ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie data={desigDonut} dataKey="value" nameKey="name"
-                    cx="50%" cy="50%" innerRadius={60} outerRadius={85}
-                    label={renderPieLabel} labelLine={false}>
-                    {desigDonut.map((_, i) => <Cell key={i} fill={DONUT_COLORS[i % DONUT_COLORS.length]} />)}
-                  </Pie>
-                  <Tooltip formatter={(v) => `${fmtN(v)} emp`} />
-                  <Legend iconSize={9} wrapperStyle={{ fontSize: 10 }} />
-                </PieChart>
-              </ResponsiveContainer>
-            ) : <NoData />}
-          </div>
-        </Section>
+      {/* ── Hero metrics ── */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 12 }}>
+        <HeroCard icon={Users}            label="Total Employees" value={fmtN(totalEmp)}   sub={`${staffCount} Staff · ${workerCount} Worker`} color="#1565c0" gradient="linear-gradient(135deg,#1565c0,#0d47a1)" />
+        <HeroCard icon={IndianRupee}      label="Gross Salary"    value={fmt(totalSalary)} sub="Actual payable"    color="#2e7d32" gradient="linear-gradient(135deg,#2e7d32,#1b5e20)" />
+        <HeroCard icon={CircleDollarSign} label="Net Salary Paid" value={fmt(netPaid)}     sub="After deductions"  color="#6a1b9a" gradient="linear-gradient(135deg,#6a1b9a,#4a148c)" />
+        <HeroCard icon={Award}            label="Total CTC"       value={fmt(totalCTC)}    sub="Cost to company"   color="#c62828" gradient="linear-gradient(135deg,#c62828,#b71c1c)" />
       </div>
 
-      {/* ── 4. Earned Salaries + Deductions side by side ── */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
-        <Section icon={IndianRupee} title="Earned Salaries" color="#f57f17">
-          <div style={{ display: "flex", gap: 10, padding: 12, background: "var(--bg)", flexDirection: "column" }}>
-            <KpiTile label="Total Earned" value={fmt(ci(E, ["TotalEarned","totalearned","total"]))} color="#f57f17" big />
-            <div style={{ display: "flex", gap: 10 }}>
-              <KpiTile label="Staff"  value={fmt(ci(E, ["StaffEarned","staffearned","staff"]))}   color="#1565c0" />
-              <KpiTile label="Worker" value={fmt(ci(E, ["WorkerEarned","workerearned","worker"]))} color="#2e7d32" />
+      {/* ── Employees + Salary breakdown ── */}
+      <div style={{ display: "grid", gridTemplateColumns: "1.1fr 0.9fr", gap: 16 }}>
+
+        {/* Employees section */}
+        <Section icon={Users} title="Employees" color="#1565c0" badge={`Total ${fmtN(totalEmp)}`}>
+          <div style={{ background: "var(--bg)", padding: 14 }}>
+            {/* Staff vs Worker bar */}
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 14 }}>
+              <div style={{ background: "var(--surface)", borderRadius: 10, padding: "12px 14px", border: "1px solid var(--border)" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 10 }}>
+                  <div style={{ width: 26, height: 26, borderRadius: 7, background: "#1565c020", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    <Briefcase size={13} color="#1565c0" />
+                  </div>
+                  <span style={{ fontSize: 11, fontWeight: 700, color: "var(--text3)", textTransform: "uppercase", letterSpacing: "0.05em" }}>Staff</span>
+                </div>
+                <div style={{ fontSize: 24, fontWeight: 900, color: "#1565c0" }}>{fmtN(staffCount)}</div>
+                <div style={{ marginTop: 8, height: 6, borderRadius: 99, background: "var(--border)" }}>
+                  <div style={{ height: "100%", width: `${totalEmp > 0 ? (staffCount/totalEmp*100) : 0}%`, background: "#1565c0", borderRadius: 99 }} />
+                </div>
+                <div style={{ fontSize: 10, color: "var(--text3)", marginTop: 4 }}>{totalEmp > 0 ? (staffCount/totalEmp*100).toFixed(1) : 0}% of total</div>
+              </div>
+              <div style={{ background: "var(--surface)", borderRadius: 10, padding: "12px 14px", border: "1px solid var(--border)" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 10 }}>
+                  <div style={{ width: 26, height: 26, borderRadius: 7, background: "#2e7d3220", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    <HardHat size={13} color="#2e7d32" />
+                  </div>
+                  <span style={{ fontSize: 11, fontWeight: 700, color: "var(--text3)", textTransform: "uppercase", letterSpacing: "0.05em" }}>Worker</span>
+                </div>
+                <div style={{ fontSize: 24, fontWeight: 900, color: "#2e7d32" }}>{fmtN(workerCount)}</div>
+                <div style={{ marginTop: 8, height: 6, borderRadius: 99, background: "var(--border)" }}>
+                  <div style={{ height: "100%", width: `${totalEmp > 0 ? (workerCount/totalEmp*100) : 0}%`, background: "#2e7d32", borderRadius: 99 }} />
+                </div>
+                <div style={{ fontSize: 10, color: "var(--text3)", marginTop: 4 }}>{totalEmp > 0 ? (workerCount/totalEmp*100).toFixed(1) : 0}% of total</div>
+              </div>
+            </div>
+            {/* PF / ESI / Exempted row */}
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
+              {[
+                { icon: Shield,      label: "PF Employees",  value: pfEmp,    color: "#f57f17" },
+                { icon: BadgePercent,label: "ESI Employees", value: esiEmp,   color: "#6a1b9a" },
+                { icon: Award,       label: "Exempted",      value: exempted, color: "#00838f" },
+              ].map(({ icon: Ic, label, value, color }) => (
+                <div key={label} style={{ background: "var(--surface)", borderRadius: 10, padding: "10px 12px", border: "1px solid var(--border)", textAlign: "center" }}>
+                  <div style={{ width: 28, height: 28, borderRadius: 8, background: color + "20", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 6px" }}>
+                    <Ic size={13} color={color} />
+                  </div>
+                  <div style={{ fontSize: 18, fontWeight: 800, color }}>{fmtN(value)}</div>
+                  <div style={{ fontSize: 10, color: "var(--text3)", marginTop: 2, fontWeight: 600 }}>{label}</div>
+                </div>
+              ))}
             </div>
           </div>
         </Section>
 
-        <Section icon={Minus} title="Deductions" color="#c62828">
-          <div style={{ display: "flex", gap: 10, padding: 12, background: "var(--bg)", flexWrap: "wrap" }}>
-            <KpiTile label="PF Deducted"      value={fmt(ci(D, ["PFDeducted","pfdeducted","pf"]))}              color="#c62828" />
-            <KpiTile label="ESI Deducted"     value={fmt(ci(D, ["ESIDeducted","esideducted","esi"]))}            color="#e53935" />
-            <KpiTile label="TDS Deducted"     value={fmt(ci(D, ["TDSDeducted","tdsdeducted","tds","TDS"]))}      color="#6a1b9a" />
-            <KpiTile label="Other Deductions" value={fmt(ci(D, ["OtherDeductions","otherdeductions","Other","other"]))} color="#37474f" />
+        {/* Salary breakdown bar chart */}
+        <Section icon={IndianRupee} title="Salary Breakdown" color="#2e7d32">
+          <div style={{ background: "var(--bg)", padding: "12px 8px 8px", height: 240 }}>
+            {salaryBar.length > 0 ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={salaryBar} margin={{ top: 4, right: 10, left: 0, bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                  <XAxis dataKey="name" tick={{ fontSize: 10, fill: "var(--text3)" }} />
+                  <YAxis tickFormatter={v => v >= 100000 ? `${(v/100000).toFixed(0)}L` : v} tick={{ fontSize: 10, fill: "var(--text3)" }} width={38} />
+                  <Tooltip content={<ChartTooltip money />} />
+                  <Bar dataKey="value" radius={[6,6,0,0]} name="Amount">
+                    {salaryBar.map((_, i) => (
+                      <Cell key={i} fill={["#2e7d32","#f57f17","#1565c0","#c62828","#6a1b9a","#00838f"][i % 6]} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            ) : <NoData />}
           </div>
         </Section>
       </div>
 
-      {/* ── 5. Over Time — OTWages/OTHours are in rs[2] (same as earned) ── */}
-      <Section icon={Clock} title="Over Time" color="#f57f17">
-        <div style={{ display: "flex", gap: 10, padding: 12, background: "var(--bg)" }}>
-          <KpiTile label="OT Hours" value={fmtHrs(ci(E, ["OTHours","othours","hours"]))} color="#f57f17" big />
-          <KpiTile label="OT Wages" value={fmt(ci(E, ["OTWages","otwages","wages"]))}    color="#1565c0" />
-        </div>
-      </Section>
+      {/* ── Charts: Dept Pie + Designation Donut ── */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+        <Section icon={Building2} title="Salary — Department Wise" color="#6a1b9a" badge={`${deptPie.length} depts`}>
+          <div style={{ background: "var(--bg)", padding: "10px 0 4px", height: 260 }}>
+            {deptPie.length > 0 ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={deptPie} dataKey="value" nameKey="name"
+                    cx="42%" cy="48%" outerRadius={90}
+                    label={({ percent }) => percent > 0.05 ? `${(percent*100).toFixed(0)}%` : ""} labelLine={false}>
+                    {deptPie.map((_, i) => <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />)}
+                  </Pie>
+                  <Tooltip content={<ChartTooltip money />} />
+                  <Legend iconSize={8} iconType="circle" wrapperStyle={{ fontSize: 10 }} />
+                </PieChart>
+              </ResponsiveContainer>
+            ) : <NoData />}
+          </div>
+        </Section>
 
-      {/* ── 6. Payments + Cost to Company ── */}
+        <Section icon={Users} title="Employees — Designation Wise" color="#00838f" badge={`${desigDonut.length} designations`}>
+          <div style={{ background: "var(--bg)", padding: "10px 0 4px", height: 260 }}>
+            {desigDonut.length > 0 ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={desigDonut} dataKey="value" nameKey="name"
+                    cx="42%" cy="48%" innerRadius={55} outerRadius={90}
+                    label={({ percent }) => percent > 0.05 ? `${(percent*100).toFixed(0)}%` : ""} labelLine={false}>
+                    {desigDonut.map((_, i) => <Cell key={i} fill={DONUT_COLORS[i % DONUT_COLORS.length]} />)}
+                  </Pie>
+                  <Tooltip content={({ active, payload }) => active && payload?.length ? (
+                    <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 8, padding: "8px 12px", fontSize: 12 }}>
+                      <div style={{ fontWeight: 700, color: payload[0].payload.fill }}>{payload[0].name}</div>
+                      <div style={{ color: "var(--text2)" }}>{fmtN(payload[0].value)} employees</div>
+                    </div>
+                  ) : null} />
+                  <Legend iconSize={8} iconType="circle" wrapperStyle={{ fontSize: 10 }} />
+                </PieChart>
+              </ResponsiveContainer>
+            ) : <NoData />}
+          </div>
+        </Section>
+      </div>
+
+      {/* ── Earned Salaries + Deductions ── */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+
+        {/* Earned Salaries */}
+        <Section icon={IndianRupee} title="Earned Salaries" color="#f57f17">
+          <div style={{ background: "var(--bg)", padding: 14, display: "flex", flexDirection: "column", gap: 10 }}>
+            <StatTile icon={IndianRupee} label="Total Earned" value={fmt(totalEarned)} color="#f57f17" big
+              sub={`${totalSalary > 0 ? ((totalEarned/totalSalary)*100).toFixed(1) : 0}% of gross salary`} />
+            <div style={{ display: "flex", gap: 10 }}>
+              <StatTile icon={Briefcase} label="Staff Earned"  value={fmt(staffEarned)}  color="#1565c0" />
+              <StatTile icon={HardHat}   label="Worker Earned" value={fmt(workerEarned)} color="#2e7d32" />
+            </div>
+            {/* OT inline */}
+            <div style={{ display: "flex", gap: 10 }}>
+              <StatTile icon={Timer}        label="OT Hours" value={fmtHrs(otHours)} color="#6a1b9a" />
+              <StatTile icon={CircleDollarSign} label="OT Wages" value={fmt(otWages)}  color="#00838f" />
+            </div>
+          </div>
+        </Section>
+
+        {/* Deductions */}
+        <Section icon={TrendingDown} title="Deductions" color="#c62828" badge={`Total ${fmt(totalDeductions)}`}>
+          <div style={{ background: "var(--bg)" }}>
+            <DeductBar label="PF Deducted"  value={pfDeducted}  total={totalSalary} color="#c62828" />
+            <DeductBar label="ESI Deducted" value={esiDeducted} total={totalSalary} color="#e53935" />
+            <DeductBar label="PF Paid (Employer)"  value={pfPaid}  total={totalCTC} color="#6a1b9a" />
+            <DeductBar label="ESI Paid (Employer)" value={esiPaid} total={totalCTC} color="#8e24aa" />
+          </div>
+        </Section>
+      </div>
+
+      {/* ── Payments & CTC ── */}
       <Section icon={CreditCard} title="Payments & Cost to Company" color="#1565c0">
-        <div style={{ display: "flex", gap: 10, padding: 12, background: "var(--bg)", flexWrap: "wrap" }}>
-          <KpiTile label="Bank"            value={fmt(ci(P, ["Bank","bank","BankTransfer"]))}                       color="#1565c0" big />
-          <KpiTile label="Cash"            value={fmt(ci(P, ["Cash","cash"]))}                                      color="#2e7d32" />
-          <KpiTile label="Net Salary Paid" value={fmt(ci(P, ["NetSalaryPaid","netsalarypaid","NetPaid","netpaid"]))} color="#f57f17" />
-          <KpiTile label="PF Paid"         value={fmt(ci(P, ["PFPaid","pfpaid"]))}                                  color="#c62828" />
-          <KpiTile label="ESI Paid"        value={fmt(ci(P, ["ESIPaid","esipaid"]))}                                color="#6a1b9a" />
-          <KpiTile label="Total CTC"       value={fmt(ci(P, ["TotalCTC","totalctc","CTC","ctc"]))}                  color="#00838f" big />
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 12, padding: 14, background: "var(--bg)" }}>
+          <StatTile icon={Landmark}         label="Bank Transfer"   value={fmt(bank)}    color="#1565c0" big sub={`${netPaid > 0 ? ((bank/netPaid)*100).toFixed(1) : 0}% of net paid`} />
+          <StatTile icon={Banknote}         label="Cash"            value={fmt(cash)}    color="#2e7d32" big sub="Cash disbursement" />
+          <StatTile icon={CircleDollarSign} label="Net Salary Paid" value={fmt(netPaid)} color="#f57f17" big sub="Bank + Cash" />
+          <StatTile icon={Shield}           label="PF Paid"         value={fmt(pfPaid)}  color="#c62828" />
+          <StatTile icon={BadgePercent}     label="ESI Paid"        value={fmt(esiPaid)} color="#6a1b9a" />
+          <StatTile icon={Award}            label="Total CTC"       value={fmt(totalCTC)} color="#00838f" big sub="Employee + Employer cost" />
         </div>
       </Section>
 
