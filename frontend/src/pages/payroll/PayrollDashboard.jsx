@@ -134,14 +134,16 @@ export default function PayrollDashboard() {
   const D = data?.deductions || {};
   const P = data?.payments   || {};
 
+  // SP rs[3]: Department, HeadCount, ManDays, Salary
   const deptPie = (data?.deptWise || []).map((r) => ({
-    name:  ci(r, ["deptname","department","dept","name"]) || "—",
-    value: Number(ci(r, ["salary","amount","total","TotalSalary","totalsalary"])) || 0,
+    name:  ci(r, ["Department","deptname","department","dept","name"]) || "—",
+    value: Number(ci(r, ["Salary","salary","amount","total","TotalSalary"])) || 0,
   })).filter(r => r.value > 0);
 
+  // SP rs[4]: Designation, HeadCount, ManDays, Salary
   const desigDonut = (data?.desigWise || []).map((r) => ({
-    name:  ci(r, ["designation","designationname","desig","name"]) || "—",
-    value: Number(ci(r, ["count","empcount","total","TotalEmp"])) || 0,
+    name:  ci(r, ["Designation","designation","designationname","desig","name"]) || "—",
+    value: Number(ci(r, ["HeadCount","headcount","count","empcount","TotalEmp"])) || 0,
   })).filter(r => r.value > 0);
 
   const years = Array.from({ length: 5 }, (_, i) => now.getFullYear() - 2 + i);
@@ -196,8 +198,8 @@ export default function PayrollDashboard() {
         <div style={{ display: "flex", gap: 10, padding: 12, background: "var(--bg)", flexWrap: "wrap" }}>
           <KpiTile label="Total" value={fmtN(ci(S, ["TotalEmp","TotalEmployees","totalemployees","total"]))}
             color="#e53935" big />
-          <KpiTile label="Staff"        value={fmtN(ci(S, ["Staff","StaffCount","staff"]))}         color="#1565c0" />
-          <KpiTile label="Worker"       value={fmtN(ci(S, ["Worker","WorkerCount","worker"]))}       color="#2e7d32" />
+          <KpiTile label="Staff"        value={fmtN(ci(S, ["staffcount","Staff","StaffCount","staff"]))}         color="#1565c0" />
+          <KpiTile label="Worker"       value={fmtN(ci(S, ["workercount","Worker","WorkerCount","worker"]))}       color="#2e7d32" />
           <KpiTile label="PF Employees" value={fmtN(ci(S, ["PFEmployees","PFEmp","pfemployees","pfemp"]))} color="#f57f17" />
           <KpiTile label="ESI Employees" value={fmtN(ci(S, ["ESIEmployees","ESIEmp","esiemployees","esiemp"]))} color="#6a1b9a" />
           <KpiTile label="Exempted"     value={fmtN(ci(S, ["Exempted","ExemptedEmp","exempted"]))}  color="#00838f" />
@@ -268,17 +270,17 @@ export default function PayrollDashboard() {
           <div style={{ display: "flex", gap: 10, padding: 12, background: "var(--bg)", flexWrap: "wrap" }}>
             <KpiTile label="PF Deducted"      value={fmt(ci(D, ["PFDeducted","pfdeducted","pf"]))}              color="#c62828" />
             <KpiTile label="ESI Deducted"     value={fmt(ci(D, ["ESIDeducted","esideducted","esi"]))}            color="#e53935" />
-            <KpiTile label="TDS Deducted"     value={fmt(ci(D, ["TDSDeducted","tdsdeducted","tds"]))}            color="#6a1b9a" />
-            <KpiTile label="Other Deductions" value={fmt(ci(D, ["OtherDeductions","otherdeductions","other"]))}  color="#37474f" />
+            <KpiTile label="TDS Deducted"     value={fmt(ci(D, ["TDSDeducted","tdsdeducted","tds","TDS"]))}      color="#6a1b9a" />
+            <KpiTile label="Other Deductions" value={fmt(ci(D, ["OtherDeductions","otherdeductions","Other","other"]))} color="#37474f" />
           </div>
         </Section>
       </div>
 
-      {/* ── 5. Over Time ── */}
+      {/* ── 5. Over Time — OTWages/OTHours are in rs[2] (same as earned) ── */}
       <Section icon={Clock} title="Over Time" color="#f57f17">
         <div style={{ display: "flex", gap: 10, padding: 12, background: "var(--bg)" }}>
-          <KpiTile label="OT Hours" value={fmtHrs(ci(O, ["OTHours","othours","hours"]))} color="#f57f17" big />
-          <KpiTile label="OT Wages" value={fmt(ci(O, ["OTWages","otwages","wages"]))}    color="#1565c0" />
+          <KpiTile label="OT Hours" value={fmtHrs(ci(E, ["OTHours","othours","hours"]))} color="#f57f17" big />
+          <KpiTile label="OT Wages" value={fmt(ci(E, ["OTWages","otwages","wages"]))}    color="#1565c0" />
         </div>
       </Section>
 

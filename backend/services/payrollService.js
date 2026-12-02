@@ -23,21 +23,23 @@ async function getPayrollDashboard(companyId, month, year, dbName) {
     .input("year",      sql.Int, parseInt(year))
     .execute("PRW_GetPayrollDashboard");
 
+  // SP returns 6 recordsets:
+  //   rs[0] summary   — TotalEmp, staffcount, workercount, PFEmployees, ESIEmployees, Exempted
+  //   rs[1] salaries  — TotalSalary, WorkerSalary, StaffSalary, ESIDeducted, PFDeducted, ExemptedSalary
+  //   rs[2] earned+OT — TotalEarned, WorkerEarned, StaffEarned, OTWages, OTHours
+  //   rs[3] deptWise  — [{Department, HeadCount, ManDays, Salary}]
+  //   rs[4] desigWise — [{Designation, HeadCount, ManDays, Salary}]
+  //   rs[5] payments  — Bank, Cash, PFPaid, ESIPaid, TotalCTC, NetSalaryPaid
   const rs = res.recordsets;
-  console.log("[PayrollDashboard] total recordsets:", rs.length);
-  rs.forEach((r, i) => {
-    if (r?.length > 0) console.log(`[PayrollDashboard] rs[${i}] columns:`, Object.keys(r[0]), "| row[0]:", JSON.stringify(r[0]));
-    else console.log(`[PayrollDashboard] rs[${i}] is EMPTY`);
-  });
   return {
     summary:    rs[0]?.[0] || {},
     salaries:   rs[1]?.[0] || {},
     earned:     rs[2]?.[0] || {},
-    ot:         rs[3]?.[0] || {},
-    deductions: rs[4]?.[0] || {},
+    ot:         rs[2]?.[0] || {},        // OT columns (OTWages, OTHours) are in rs[2]
+    deductions: rs[1]?.[0] || {},        // Deduction columns (PFDeducted, ESIDeducted) are in rs[1]
     payments:   rs[5]?.[0] || {},
-    deptWise:   rs[6]  || [],
-    desigWise:  rs[7]  || [],
+    deptWise:   rs[3]  || [],
+    desigWise:  rs[4]  || [],
   };
 }
 
