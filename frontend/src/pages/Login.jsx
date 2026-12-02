@@ -328,8 +328,22 @@ export default function Login() {
             <div className="login-welcome-sub">Sign in to your account to continue</div>
 
             {config && (
-              <div className="login-company-badge">
-                {companyName}
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 24 }}>
+                <div className="login-company-badge" style={{ marginBottom: 0 }}>
+                  {companyName}
+                </div>
+                <a href="https://payroll.msninfotec.com/" style={{
+                  fontSize: 12, fontWeight: 600, color: "var(--text3)",
+                  border: "1px solid var(--border)", borderRadius: 20,
+                  padding: "4px 12px", textDecoration: "none",
+                  background: "var(--surface2)", whiteSpace: "nowrap",
+                  transition: "color 0.15s, border-color 0.15s",
+                }}
+                  onMouseEnter={e => { e.target.style.color = "var(--primary)"; e.target.style.borderColor = "var(--primary)"; }}
+                  onMouseLeave={e => { e.target.style.color = "var(--text3)"; e.target.style.borderColor = "var(--border)"; }}
+                >
+                  Change
+                </a>
               </div>
             )}
 
