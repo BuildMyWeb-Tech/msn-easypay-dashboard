@@ -345,9 +345,10 @@ export default function AttendanceDashboard() {
       const res = await api.get(`/dashboard/main-data?date=${d}`);
       const data = res.data.data;
       setMain(data);
-      // If SP returned a different date, attendance wasn't processed for the selected date
+      // If SP returned a different (earlier) date, snap the date picker to the last processed date
       if (data.actualDate && data.actualDate !== d) {
-        setNotProcessed(d);
+        setDate(data.actualDate);
+        setNotProcessed(null);
         setActualDate(data.actualDate);
       } else {
         setActualDate(null);

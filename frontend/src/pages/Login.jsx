@@ -2,7 +2,7 @@ import React, { useState, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useTenant } from "../hooks/useTenant";
-import { Eye, EyeOff, LogIn, Users, ClipboardList, CreditCard, BarChart2 } from "lucide-react";
+import { Eye, EyeOff, LogIn, Users, ClipboardList, CreditCard, BarChart2, ArrowLeft } from "lucide-react";
 import InstallButton from "../components/InstallButton";
 
 const FEATURES = [
@@ -132,6 +132,30 @@ export default function Login() {
           font-size: 12px;
           color: rgba(255,255,255,0.65);
           margin-top: 2px;
+        }
+        /* Back button */
+        .login-back-btn {
+          position: fixed;
+          top: 16px;
+          left: 16px;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          background: rgba(255,255,255,0.15);
+          border: 1px solid rgba(255,255,255,0.3);
+          color: #fff;
+          border-radius: 8px;
+          padding: 7px 14px;
+          font-size: 13px;
+          font-weight: 600;
+          cursor: pointer;
+          text-decoration: none;
+          z-index: 10;
+          transition: background 0.15s;
+        }
+        .login-back-btn:hover { background: rgba(255,255,255,0.25); }
+        @media (max-width: 480px) {
+          .login-back-btn { background: rgba(0,0,0,0.12); border-color: var(--border); color: var(--text2); }
         }
         /* Right form panel */
         .login-right {
@@ -263,6 +287,10 @@ export default function Login() {
       `}</style>
 
       <InstallButton />
+
+      <a href="https://payroll.msninfotec.com/" className="login-back-btn">
+        <ArrowLeft size={14} /> Back
+      </a>
 
       <div className="login-wrap">
         {/* ── Left branding panel ── */}
