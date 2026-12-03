@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import {
   PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer,
-  BarChart, Bar, XAxis, YAxis, CartesianGrid,
+  Treemap,
 } from "recharts";
 import api from "../../services/api";
 
@@ -156,6 +156,26 @@ function NoData() {
   );
 }
 
+// ── Responsive style injection ────────────────────────────────────────────────
+const RESPONSIVE_CSS = `
+  .pd-hero     { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+  .pd-top2     { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; }
+  .pd-charts   { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .pd-mid2     { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .pd-pay3     { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+  @media (max-width: 900px) {
+    .pd-hero   { grid-template-columns: repeat(2,1fr); }
+    .pd-top2   { grid-template-columns: 1fr; }
+    .pd-charts { grid-template-columns: 1fr; }
+    .pd-mid2   { grid-template-columns: 1fr; }
+    .pd-pay3   { grid-template-columns: repeat(2,1fr); }
+  }
+  @media (max-width: 540px) {
+    .pd-hero   { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pd-pay3   { grid-template-columns: 1fr 1fr; }
+  }
+`;
+
 // ── main component ─────────────────────────────────────────────────────────────
 export default function PayrollDashboard() {
   const now = new Date();
@@ -225,14 +245,11 @@ export default function PayrollDashboard() {
     value: Number(ci(r, ["HeadCount","headcount","count","empcount","TotalEmp"])) || 0,
   })).filter(r => r.value > 0);
 
-  // Salary breakdown bar chart data
-  const salaryBar = [
-    { name: "Gross", value: totalSalary },
-    { name: "Earned", value: totalEarned },
-    { name: "OT", value: otWages },
-    { name: "PF", value: pfDeducted },
-    { name: "ESI", value: esiDeducted },
-    { name: "Net Paid", value: netPaid },
+  // CTC breakdown treemap data: 3 parts within TotalCTC
+  const ctcTree = [
+    { name: "Net Salary Paid", value: netPaid,  color: "#1565c0" },
+    { name: "PF Paid",         value: pfPaid,   color: "#c62828" },
+    { name: "ESI Paid",        value: esiPaid,  color: "#6a1b9a" },
   ].filter(d => d.value > 0);
 
   const years = Array.from({ length: 5 }, (_, i) => now.getFullYear() - 2 + i);
@@ -247,12 +264,13 @@ export default function PayrollDashboard() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <style>{RESPONSIVE_CSS}</style>
 
       {/* ── Header bar ── */}
       <div style={{
         background: "var(--surface)", borderRadius: 14, padding: "14px 18px",
         boxShadow: "0 2px 12px rgba(0,0,0,0.07)", border: "1px solid var(--border)",
-        display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap",
+        display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", rowGap: 8,
       }}>
         <div style={{
           background: "linear-gradient(135deg,#e53935,#c62828)", color: "#fff",
@@ -285,15 +303,15 @@ export default function PayrollDashboard() {
       </div>
 
       {/* ── Hero metrics ── */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 12 }}>
+      <div className="pd-hero">
         <HeroCard icon={Users}            label="Total Employees" value={fmtN(totalEmp)}   sub={`${staffCount} Staff · ${workerCount} Worker`} color="#1565c0" gradient="linear-gradient(135deg,#1565c0,#0d47a1)" />
         <HeroCard icon={IndianRupee}      label="Gross Salary"    value={fmt(totalSalary)} sub="Actual payable"    color="#2e7d32" gradient="linear-gradient(135deg,#2e7d32,#1b5e20)" />
         <HeroCard icon={CircleDollarSign} label="Net Salary Paid" value={fmt(netPaid)}     sub="After deductions"  color="#6a1b9a" gradient="linear-gradient(135deg,#6a1b9a,#4a148c)" />
         <HeroCard icon={Award}            label="Total CTC"       value={fmt(totalCTC)}    sub="Cost to company"   color="#c62828" gradient="linear-gradient(135deg,#c62828,#b71c1c)" />
       </div>
 
-      {/* ── Employees + Salary breakdown ── */}
-      <div style={{ display: "grid", gridTemplateColumns: "1.1fr 0.9fr", gap: 16 }}>
+      {/* ── Employees + CTC breakdown ── */}
+      <div className="pd-top2">
 
         {/* Employees section */}
         <Section icon={Users} title="Employees" color="#1565c0" badge={`Total ${fmtN(totalEmp)}`}>
@@ -346,30 +364,65 @@ export default function PayrollDashboard() {
           </div>
         </Section>
 
-        {/* Salary breakdown bar chart */}
-        <Section icon={IndianRupee} title="Salary Breakdown" color="#2e7d32">
-          <div style={{ background: "var(--bg)", padding: "12px 8px 8px", height: 240 }}>
-            {salaryBar.length > 0 ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={salaryBar} margin={{ top: 4, right: 10, left: 0, bottom: 4 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                  <XAxis dataKey="name" tick={{ fontSize: 10, fill: "var(--text3)" }} />
-                  <YAxis tickFormatter={v => v >= 100000 ? `${(v/100000).toFixed(0)}L` : v} tick={{ fontSize: 10, fill: "var(--text3)" }} width={38} />
-                  <Tooltip content={<ChartTooltip money />} />
-                  <Bar dataKey="value" radius={[6,6,0,0]} name="Amount">
-                    {salaryBar.map((_, i) => (
-                      <Cell key={i} fill={["#2e7d32","#f57f17","#1565c0","#c62828","#6a1b9a","#00838f"][i % 6]} />
-                    ))}
-                  </Bar>
-                </BarChart>
+        {/* CTC Breakdown Treemap */}
+        <Section icon={IndianRupee} title="CTC Breakdown" color="#2e7d32" badge={fmt(totalCTC)}>
+          <div style={{ background: "var(--bg)", padding: "10px 12px 12px" }}>
+            {/* Total CTC label */}
+            <div style={{ fontSize: 11, color: "var(--text3)", fontWeight: 600, marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.05em" }}>
+              Total CTC = {fmt(totalCTC)}
+            </div>
+            {ctcTree.length > 0 ? (
+              <ResponsiveContainer width="100%" height={200}>
+                <Treemap
+                  data={ctcTree}
+                  dataKey="value"
+                  aspectRatio={4 / 3}
+                  stroke="#fff"
+                  content={({ x, y, width, height, name, value, color }) => {
+                    if (width < 20 || height < 20) return null;
+                    const pct = totalCTC > 0 ? ((value / totalCTC) * 100).toFixed(1) : 0;
+                    return (
+                      <g>
+                        <rect x={x} y={y} width={width} height={height} fill={color} rx={6} ry={6} stroke="#fff" strokeWidth={2} />
+                        {width > 70 && height > 36 && (
+                          <>
+                            <text x={x + width / 2} y={y + height / 2 - 10} textAnchor="middle" fill="#fff" fontSize={Math.min(13, width / 7)} fontWeight={700}>
+                              {name}
+                            </text>
+                            <text x={x + width / 2} y={y + height / 2 + 8} textAnchor="middle" fill="rgba(255,255,255,0.9)" fontSize={Math.min(12, width / 8)} fontWeight={800}>
+                              {fmt(value)}
+                            </text>
+                            <text x={x + width / 2} y={y + height / 2 + 24} textAnchor="middle" fill="rgba(255,255,255,0.75)" fontSize={10}>
+                              {pct}%
+                            </text>
+                          </>
+                        )}
+                      </g>
+                    );
+                  }}
+                >
+                  {ctcTree.map((entry) => (
+                    <Cell key={entry.name} fill={entry.color} />
+                  ))}
+                </Treemap>
               </ResponsiveContainer>
             ) : <NoData />}
+            {/* Legend */}
+            <div style={{ display: "flex", gap: 10, marginTop: 8, flexWrap: "wrap" }}>
+              {ctcTree.map(({ name, value, color }) => (
+                <div key={name} style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11 }}>
+                  <div style={{ width: 10, height: 10, borderRadius: 2, background: color, flexShrink: 0 }} />
+                  <span style={{ color: "var(--text2)", fontWeight: 600 }}>{name}</span>
+                  <span style={{ color, fontWeight: 800 }}>{fmt(value)}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </Section>
       </div>
 
       {/* ── Charts: Dept Pie + Designation Donut ── */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+      <div className="pd-charts">
         <Section icon={Building2} title="Salary — Department Wise" color="#6a1b9a" badge={`${deptPie.length} depts`}>
           <div style={{ background: "var(--bg)", padding: "10px 0 4px", height: 260 }}>
             {deptPie.length > 0 ? (
@@ -413,7 +466,7 @@ export default function PayrollDashboard() {
       </div>
 
       {/* ── Earned Salaries + Deductions ── */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+      <div className="pd-mid2">
 
         {/* Earned Salaries */}
         <Section icon={IndianRupee} title="Earned Salaries" color="#f57f17">
@@ -445,7 +498,7 @@ export default function PayrollDashboard() {
 
       {/* ── Payments & CTC ── */}
       <Section icon={CreditCard} title="Payments & Cost to Company" color="#1565c0">
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 12, padding: 14, background: "var(--bg)" }}>
+        <div className="pd-pay3" style={{ padding: 14, background: "var(--bg)" }}>
           <StatTile icon={Landmark}         label="Bank Transfer"   value={fmt(bank)}    color="#1565c0" big sub={`${netPaid > 0 ? ((bank/netPaid)*100).toFixed(1) : 0}% of net paid`} />
           <StatTile icon={Banknote}         label="Cash"            value={fmt(cash)}    color="#2e7d32" big sub="Cash disbursement" />
           <StatTile icon={CircleDollarSign} label="Net Salary Paid" value={fmt(netPaid)} color="#f57f17" big sub="Bank + Cash" />
