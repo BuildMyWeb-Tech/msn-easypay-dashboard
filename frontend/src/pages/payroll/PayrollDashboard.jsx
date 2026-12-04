@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import {
   PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer,
-  Treemap,
+  Treemap, LineChart, Line, XAxis, YAxis, CartesianGrid,
 } from "recharts";
 import api from "../../services/api";
 
@@ -262,6 +262,15 @@ export default function PayrollDashboard() {
 
   const totalDeductions = pfDeducted + esiDeducted;
 
+  // Trend line chart: rs[6] — [{month, monid, CTC, Net, EPF, ESI}]
+  const trendData = (data?.trend || []).map(r => ({
+    month: ci(r, ["month","Month"]) || "—",
+    CTC:   Number(ci(r, ["CTC","ctc","TotalCTC"])) || 0,
+    Net:   Number(ci(r, ["Net","net","NetSalaryPaid"])) || 0,
+    EPF:   Number(ci(r, ["EPF","epf","PFPaid"])) || 0,
+    ESI:   Number(ci(r, ["ESI","esi","ESIPaid"])) || 0,
+  }));
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <style>{RESPONSIVE_CSS}</style>
@@ -505,6 +514,28 @@ export default function PayrollDashboard() {
           <StatTile icon={Shield}           label="PF Paid"         value={fmt(pfPaid)}  color="#c62828" />
           <StatTile icon={BadgePercent}     label="ESI Paid"        value={fmt(esiPaid)} color="#6a1b9a" />
           <StatTile icon={Award}            label="Total CTC"       value={fmt(totalCTC)} color="#00838f" big sub="Employee + Employer cost" />
+        </div>
+      </Section>
+
+      {/* ── 6-Month Trend Line Chart ── */}
+      <Section icon={TrendingDown} title="Monthly Trend — CTC / Net / EPF / ESI" color="#37474f">
+        <div style={{ background: "var(--bg)", padding: "14px 8px 8px", height: 300 }}>
+          {trendData.length > 0 ? (
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={trendData} margin={{ top: 8, right: 20, left: 10, bottom: 4 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                <XAxis dataKey="month" tick={{ fontSize: 11, fill: "var(--text3)" }} />
+                <YAxis tickFormatter={v => v >= 100000 ? `${(v/100000).toFixed(1)}L` : v >= 1000 ? `${(v/1000).toFixed(0)}K` : v}
+                  tick={{ fontSize: 10, fill: "var(--text3)" }} width={42} />
+                <Tooltip content={<ChartTooltip money />} />
+                <Legend iconSize={10} wrapperStyle={{ fontSize: 12 }} />
+                <Line type="monotone" dataKey="CTC" name="CTC"       stroke="#c62828" strokeWidth={2.5} dot={{ r: 4, fill: "#c62828" }} activeDot={{ r: 6 }} />
+                <Line type="monotone" dataKey="Net" name="Net Paid"  stroke="#1565c0" strokeWidth={2.5} dot={{ r: 4, fill: "#1565c0" }} activeDot={{ r: 6 }} />
+                <Line type="monotone" dataKey="EPF" name="EPF"       stroke="#2e7d32" strokeWidth={2}   dot={{ r: 3, fill: "#2e7d32" }} activeDot={{ r: 5 }} />
+                <Line type="monotone" dataKey="ESI" name="ESI"       stroke="#f57f17" strokeWidth={2}   dot={{ r: 3, fill: "#f57f17" }} activeDot={{ r: 5 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          ) : <NoData />}
         </div>
       </Section>
 

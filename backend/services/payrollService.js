@@ -23,23 +23,25 @@ async function getPayrollDashboard(companyId, month, year, dbName) {
     .input("year",      sql.Int, parseInt(year))
     .execute("PRW_GetPayrollDashboard");
 
-  // SP returns 6 recordsets:
+  // SP returns 7 recordsets:
   //   rs[0] summary   — TotalEmp, staffcount, workercount, PFEmployees, ESIEmployees, Exempted
   //   rs[1] salaries  — TotalSalary, WorkerSalary, StaffSalary, ESIDeducted, PFDeducted, ExemptedSalary
   //   rs[2] earned+OT — TotalEarned, WorkerEarned, StaffEarned, OTWages, OTHours
   //   rs[3] deptWise  — [{Department, HeadCount, ManDays, Salary}]
   //   rs[4] desigWise — [{Designation, HeadCount, ManDays, Salary}]
   //   rs[5] payments  — Bank, Cash, PFPaid, ESIPaid, TotalCTC, NetSalaryPaid
+  //   rs[6] trend     — [{month, monid, CTC, Net, EPF, ESI}] last 6 months
   const rs = res.recordsets;
   return {
     summary:    rs[0]?.[0] || {},
     salaries:   rs[1]?.[0] || {},
     earned:     rs[2]?.[0] || {},
-    ot:         rs[2]?.[0] || {},        // OT columns (OTWages, OTHours) are in rs[2]
-    deductions: rs[1]?.[0] || {},        // Deduction columns (PFDeducted, ESIDeducted) are in rs[1]
+    ot:         rs[2]?.[0] || {},
+    deductions: rs[1]?.[0] || {},
     payments:   rs[5]?.[0] || {},
     deptWise:   rs[3]  || [],
     desigWise:  rs[4]  || [],
+    trend:      rs[6]  || [],
   };
 }
 

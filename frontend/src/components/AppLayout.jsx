@@ -11,20 +11,9 @@ import {
 
 const NAV = [
   {
-    section: "Attendance",
-    items: [
-      { path: "/attendance/punch-report",  label: "Punch Report",      Icon: ClipboardList },
-      { path: "/attendance/absent",        label: "Absent Employees",  Icon: UserX },
-      { path: "/attendance/late-in",       label: "Late In Report",    Icon: AlarmClock },
-      { path: "/attendance/geo-punch",     label: "Geo Punch",         Icon: MapPin },
-      { path: "/attendance/ot",            label: "OT Report",         Icon: Clock },
-    ],
-  },
-  {
     section: "Payroll",
     items: [
-      { path: "/payroll",         label: "Payroll Dashboard", Icon: DollarSign },
-      { path: "/payroll/reports", label: "Salary Reports",    Icon: FileText },
+      { path: "/payroll", label: "Payroll Dashboard", Icon: DollarSign },
     ],
   },
   {
@@ -36,13 +25,6 @@ const NAV = [
       { path: "/approvals/overtime",        label: "Over Time",          Icon: Clock },
       { path: "/approvals/onboarding",      label: "New Onboarding",     Icon: UserPlus },
       { path: "/approvals/revisions",       label: "Salary Revisions",   Icon: TrendingUp },
-    ],
-  },
-  {
-    section: "Other",
-    items: [
-      { path: "/reports",   label: "Reports",         Icon: BarChart2 },
-      { path: "/employees", label: "Employee Master", Icon: Users },
     ],
   },
 ];
